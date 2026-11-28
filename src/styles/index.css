@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-navy font-semibold;
+  }
+  :focus-visible {
+    outline: 3px solid #b96f0c;
+    outline-offset: 2px;
+  }
+  a {
+    @apply underline-offset-2;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply absolute left-2 top-2 z-50 -translate-y-24 bg-white px-4 py-2 text-navy font-semibold border border-navy2;
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  .panel {
+    @apply bg-white border border-line rounded-gov;
+  }
+  .panel-head {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-line bg-[#F7F9FC] px-4 py-2.5 rounded-t-gov;
+  }
+  .panel-title {
+    @apply text-[16.5px] font-semibold text-navy flex items-center gap-2;
+  }
+  .panel-body {
+    @apply p-4;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-[15px] font-semibold rounded-gov border border-transparent transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply bg-green text-white border-green hover:bg-[#135c31];
+  }
+  .btn-navy {
+    @apply bg-navy text-white border-navy hover:bg-navy2;
+  }
+  .btn-outline {
+    @apply bg-white text-navy border-line hover:bg-[#EDF2F8];
+  }
+  .btn-danger {
+    @apply bg-white text-danger border-danger hover:bg-[#FBEDED];
+  }
+  .btn-saffron {
+    @apply bg-saffron text-[#2b1c00] border-saffron hover:bg-[#d8912c];
+  }
+  .btn-sm {
+    @apply min-h-[36px] px-3 text-[13.5px];
+  }
+  .btn-xs {
+    @apply min-h-[32px] px-2.5 text-[12.5px];
+  }
+  .link-btn {
+    @apply inline-flex items-center gap-1 text-navy font-semibold underline hover:text-green;
+  }
+
+  .label {
+    @apply block text-[13.5px] font-semibold text-ink mb-1;
+  }
+  .hint {
+    @apply text-[12.5px] text-slate;
+  }
+  .input {
+    @apply w-full min-h-[44px] rounded-gov border border-line bg-white px-3 py-2 text-[15px] text-ink placeholder:text-slate focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy;
+  }
+  .input:disabled {
+    @apply bg-[#F0F3F8] text-slate;
+  }
+  .field-error {
+    @apply text-[12.5px] font-medium text-danger mt-1;
+  }
+
+  .table-gov {
+    @apply w-full border-collapse text-[14px];
+  }
+  .table-gov thead th {
+    @apply bg-[#EEF2F8] text-navy text-left font-semibold px-3 py-2.5 border-b border-line whitespace-nowrap text-[13.5px];
+  }
+  .table-gov tbody td {
+    @apply px-3 py-2.5 border-b border-[#E8EDF3] align-middle;
+  }
+  .table-gov tbody tr:hover {
+    @apply bg-[#F7FAFD];
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-[2px] border px-2 py-[2px] text-[12px] font-semibold whitespace-nowrap;
+  }
+
+  .meta-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-[14px];
+  }
+  .meta-label {
+    @apply text-[12px] uppercase tracking-wide text-slate font-semibold;
+  }
+
+  .nav-strip {
+    @apply bg-navy text-white;
+  }
+  .stat-card {
+    @apply bg-white border border-line border-l-4 rounded-gov p-3 flex flex-col gap-1 min-h-[96px];
+  }
+  .section-heading {
+    @apply text-[19px] font-semibold text-navy flex items-center gap-2;
+  }
+  .notice-box {
+    @apply border border-line bg-[#FFF9EC] p-3 text-[14px] flex gap-2 items-start rounded-gov;
+  }
+  .skeleton {
+    @apply animate-pulse bg-[#E6EBF2] rounded-gov;
+  }
+
+  /* Farmer-flow press feedback: a tile must feel like a button under a thumb. */
+  .tile-lift {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 150ms ease;
+  }
+  .tile-lift:active {
+    transform: scale(0.97);
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fade-up 380ms ease-out both;
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-pop {
+    animation: pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-rise {
+    animation: rise 260ms ease-out both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-pop,
+    .animate-rise {
+      animation: none;
+    }
+    .tile-lift {
+      transition: none;
+    }
+    .tile-lift:active {
+      transform: none;
+    }
+  }
+}

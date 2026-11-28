@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173B65" />
+    <title>Offline — SHRAMIK</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #f4f6fa;
+        color: #273444;
+        font-family: Inter, "Noto Sans Devanagari", system-ui, sans-serif;
+      }
+      .bar { background: #0d2854; color: #fff; padding: 8px 16px; font-size: 12.5px; }
+      header { background: #fff; border-bottom: 2px solid #e9a23b; padding: 14px 16px; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand strong { font-size: 21px; color: #173b65; }
+      .brand span { display: block; font-size: 11.5px; color: #617184; }
+      main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
+      .card { width: 100%; max-width: 620px; background: #fff; border: 1px solid #d5dce5; border-radius: 3px; }
+      .card-head { border-bottom: 1px solid #d5dce5; background: #f7f9fc; padding: 10px 16px; font-weight: 600; color: #173b65; }
+      .card-body { padding: 16px; }
+      h1 { font-size: 22px; margin: 0 0 8px; color: #173b65; }
+      p { font-size: 14.5px; line-height: 1.55; margin: 0 0 10px; }
+      ul { margin: 0 0 12px 18px; padding: 0; font-size: 13.5px; color: #617184; }
+      li { margin-bottom: 4px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 44px; padding: 0 16px; background: #176b3a; color: #fff;
+        border: 1px solid #176b3a; border-radius: 3px; font-weight: 600;
+        font-size: 15px; text-decoration: none;
+      }
+      .btn.secondary { background: #fff; color: #173b65; border-color: #d5dce5; }
+      .note { border: 1px solid #f0ce93; background: #fff7e8; color: #6b4700; padding: 10px; font-size: 12.5px; border-radius: 3px; }
+      footer { border-top: 1px solid #d5dce5; background: #fff; padding: 10px 16px; font-size: 11.5px; color: #617184; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">SHRAMIK · Offline mode</div>
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="1" y="1" width="62" height="62" rx="3" fill="#173B65" stroke="#0D2854" stroke-width="2" />
+          <circle cx="46" cy="17" r="6" fill="#E9A23B" />
+          <path d="M8 46h48v10H8z" fill="#176B3A" />
+          <path d="M13 40v-8h9v-5h8v5h5l6 8v4H36v-6h-9v6h-5v-6h-4v6h-5z" fill="#fff" />
+          <circle cx="21" cy="41.5" r="4.5" fill="#173B65" stroke="#fff" stroke-width="2" />
+          <circle cx="39" cy="41.5" r="4.5" fill="#173B65" stroke="#fff" stroke-width="2" />
+        </svg>
+        <div>
+          <strong>SHRAMIK</strong>
+          <span>Custom Hiring Centre Operations System</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="card">
+        <div class="card-head">This page is not available offline</div>
+        <div class="card-body">
+          <h1>You are offline</h1>
+          <p>
+            The connection to the network is unavailable, and this page has not been cached on this
+            device yet. Records you opened while online remain available inside the workspace.
+          </p>
+          <ul>
+            <li>Previously loaded machinery, bookings and maintenance records stay readable.</li>
+            <li>New bookings are saved on the device and marked <strong>provisional</strong>.</li>
+            <li>Provisional bookings are verified against the centre register when the connection returns.</li>
+            <li>Pages you have not visited before cannot be loaded while offline.</li>
+          </ul>
+          <div class="note" style="margin-bottom: 14px">
+            Nothing is lost: changes are held in local storage on this device until they can be
+            checked.
+          </div>
+          <p style="margin-bottom: 14px">
+            <a class="btn" href="/app">Try the workspace again</a>
+            <a class="btn secondary" href="/">Reload the home page</a>
+          </p>
+          <p style="font-size: 12px; color: #617184; margin: 0">
+            SHRAMIK is an independent product and is not affiliated with any government department.
+          </p>
+        </div>
+      </div>
+    </main>
+    <footer>SHRAMIK · Offline fallback page · Records stay on this device.</footer>
+  </body>
+</html>
