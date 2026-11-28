@@ -95,7 +95,13 @@ begin
   end loop;
 end $$;
 
-create index if not exists quotes_request_idx on public.quotes ((data ->> 'requestId'));
+create index if not exists quotes_request_idx on public.quotes ((data ->> 'requestId'));-- The farmer RPCs look a quote up by the request it answers. It is derived from
+-- the record itself, so the sync layer keeps writing only (id, chc_id, data).
+alter table public.quotes
+  add column if not exists request_id text
+  generated always as ((data ->> 'requestId')) stored;
+
+create index if not exists quotes_request_id_idx on public.quotes (request_id);
 create index if not exists reviews_booking_idx on public.reviews ((data ->> 'bookingId'));
 
 -- A signed-in user who owns a provider profile — i.e. someone allowed to see
@@ -174,7 +180,9 @@ drop policy if exists memberships_self_update on public.memberships;
 create policy memberships_self_update on public.memberships
   for update using (public.is_member(chc_id)) with check (public.is_member(chc_id));
 
--- Tenant tables: one membership policy each.
+-- Tenant tables: enable RLS and add one membership policy each. Without the
+-- `enable row level security` (a policy alone does nothing), every row would be
+-- readable with the public anon key.
 do $$
 declare
   t text;
@@ -185,6 +193,7 @@ begin
     'ai_logs', 'vendors', 'quotes', 'reviews'
   ]
   loop
+    execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists %I on public.%I', t || '_member', t);
     execute format(
       'create policy %I on public.%I for all
@@ -535,3 +544,76 @@ grant execute on function public.approve_service_quote(text, uuid, text) to anon
 --    later need it enforced in the database.
 -- 4. Photographs: point `machinery.data.photoUrl` at a Storage object in a
 --    private bucket, or at an https URL. No bucket is created by this file.
+
+
+-- ---------------------------------------------------------------------------
+-- RPC: machines a farmer may browse before any quote exists
+-- ---------------------------------------------------------------------------
+-- Public fields only (no registration number, owner name or hour meter). A
+-- machine is returned only when the vendor put a rate on it, it is not
+-- withdrawn/under maintenance, and the declared service area covers the
+-- farmer's district. Re-run this file after updating; it is idempotent.
+
+create or replace function public.public_machine_listings(p_district text, p_categories text[])
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with area as (
+    select
+      m.id as machine_id,
+      case
+        when jsonb_typeof(m.data -> 'serviceDistricts') = 'array'
+             and jsonb_array_length(m.data -> 'serviceDistricts') > 0
+          then m.data -> 'serviceDistricts'
+        when jsonb_typeof(v.data -> 'serviceDistricts') = 'array'
+             and jsonb_array_length(v.data -> 'serviceDistricts') > 0
+          then v.data -> 'serviceDistricts'
+        else jsonb_build_array(coalesce(v.data ->> 'district', c.data ->> 'district', ''))
+      end as districts
+    from public.machinery m
+    join public.centres c on c.id = m.chc_id
+    left join public.vendors v on v.chc_id = m.chc_id
+  )
+  select coalesce(jsonb_agg(item), '[]'::jsonb) from (
+    select jsonb_build_object(
+      'id', m.id,
+      'chcId', m.chc_id,
+      'name', m.data ->> 'name',
+      'categoryId', m.data ->> 'categoryId',
+      'brand', m.data ->> 'brand',
+      'model', m.data ->> 'model',
+      'photoUrl', m.data ->> 'photoUrl',
+      'ratePerAcre', (m.data ->> 'ratePerAcre')::numeric,
+      'operatorIncluded', coalesce((m.data ->> 'operatorIncluded')::boolean, false),
+      'fuelIncluded', coalesce((m.data ->> 'fuelIncluded')::boolean, false),
+      'transportAvailable', coalesce((m.data ->> 'transportAvailable')::boolean, false),
+      'centreName', c.data ->> 'name',
+      'village', coalesce(v.data ->> 'village', ''),
+      'district', coalesce(v.data ->> 'district', c.data ->> 'district', '')
+    ) as item
+    from public.machinery m
+    join public.centres c on c.id = m.chc_id
+    left join public.vendors v on v.chc_id = m.chc_id
+    join area a on a.machine_id = m.id
+    where coalesce((m.data ->> 'ratePerAcre')::numeric, 0) > 0
+      and coalesce(m.data ->> 'status', '') not in ('inactive', 'maintenance')
+      and coalesce(v.data ->> 'verification', 'pending') in ('verified', 'pending')
+      and btrim(coalesce(p_district, '')) <> ''
+      and (p_categories is null
+           or coalesce(array_length(p_categories, 1), 0) = 0
+           or (m.data ->> 'categoryId') = any (p_categories))
+      and exists (
+        select 1 from jsonb_array_elements_text(a.districts) d
+        where btrim(d) <> ''
+          and (lower(d) like '%' || lower(btrim(p_district)) || '%'
+               or lower(btrim(p_district)) like '%' || lower(btrim(d)) || '%')
+      )
+    limit 20
+  ) t;
+$$;
+
+revoke all on function public.public_machine_listings(text, text[]) from public;
+grant execute on function public.public_machine_listings(text, text[]) to anon, authenticated;

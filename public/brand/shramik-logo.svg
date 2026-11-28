@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 256" role="img" aria-label="SHRAMIK — श्रमिक">
+  <g transform="translate(0 0)">
+    <svg width="256" height="256" viewBox="0 0 256 256">
+      <defs><clipPath id="t"><rect width="256" height="256" rx="56"/></clipPath></defs>
+      <g clip-path="url(#t)">
+        <rect width="256" height="256" fill="#0D2854"/>
+        <circle cx="128" cy="150" r="96" fill="#173B65"/>
+        <circle cx="128" cy="112" r="46" fill="#E9A23B"/>
+        <g stroke="#E9A23B" stroke-width="9" stroke-linecap="round"><path d="M128 44v-14"/><path d="M80 62l-10-10"/><path d="M176 62l10-10"/><path d="M58 112H44"/><path d="M198 112h14"/></g>
+        <circle cx="128" cy="150" r="52" fill="none" stroke="#fff" stroke-width="12"/>
+        <g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M128 98v104"/><path d="M76 150h104"/><path d="M91 113l74 74"/><path d="M165 113l-74 74"/></g>
+        <circle cx="128" cy="150" r="13" fill="#0D2854" stroke="#fff" stroke-width="8"/>
+        <path d="M0 190c60-22 136-22 256 0v66H0z" fill="#176B3A"/>
+        <path d="M0 214c70-18 150-18 256 0" fill="none" stroke="#3C8C58" stroke-width="7" stroke-linecap="round"/>
+        <path d="M0 236c80-14 160-14 256 0" fill="none" stroke="#3C8C58" stroke-width="7" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </g>
+  <text x="296" y="140" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="104" font-weight="700" letter-spacing="-2" fill="#173B65">SHR<tspan fill="#176B3A">AMIK</tspan></text>
+  <text x="300" y="196" font-family="'Noto Sans Devanagari', 'Nirmala UI', sans-serif" font-size="44" font-weight="600" fill="#617184">श्रमिक · खेत का साथी</text>
+</svg>

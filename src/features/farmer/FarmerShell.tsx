@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, IndianRupee, Mountain, Tractor } from 'lucide-react';
 import { SpeakButton } from './Speak';
+import { Assistant } from './Assistant';
 
 const STEPS = [
   { Icon: Tractor, hi: 'काम' },
@@ -81,6 +82,8 @@ export function FarmerShell({
       </header>
 
       {children}
+
+      <Assistant />
 
       {bar && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white">

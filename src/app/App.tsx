@@ -11,6 +11,7 @@ const Register = lazy(() => import('../pages/public/Register'));
 const ForgotPassword = lazy(() => import('../pages/public/ForgotPassword'));
 const Help = lazy(() => import('../pages/public/Help'));
 const Contact = lazy(() => import('../pages/public/Contact'));
+const Demo = lazy(() => import('../pages/public/Demo'));
 
 const WorkType = lazy(() => import('../pages/public/kaam/WorkType'));
 const FieldDetails = lazy(() => import('../pages/public/kaam/FieldDetails'));
@@ -100,6 +101,14 @@ export default function App() {
           element={
             <PublicLayout>
               <Help />
+            </PublicLayout>
+          }
+        />
+        <Route
+          path="/demo"
+          element={
+            <PublicLayout>
+              <Demo />
             </PublicLayout>
           }
         />

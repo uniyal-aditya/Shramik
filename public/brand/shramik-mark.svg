@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="SHRAMIK">
+  <defs>
+    <clipPath id="tile"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="256" height="256" fill="#0D2854"/>
+    <circle cx="128" cy="150" r="96" fill="#173B65"/>
+    <!-- sun -->
+    <circle cx="128" cy="112" r="46" fill="#E9A23B"/>
+    <!-- sun rays -->
+    <g stroke="#E9A23B" stroke-width="9" stroke-linecap="round">
+      <path d="M128 44v-14"/><path d="M80 62l-10-10"/><path d="M176 62l10-10"/>
+      <path d="M58 112H44"/><path d="M198 112h14"/>
+    </g>
+    <!-- wheel -->
+    <circle cx="128" cy="150" r="52" fill="none" stroke="#FFFFFF" stroke-width="12"/>
+    <g stroke="#FFFFFF" stroke-width="8" stroke-linecap="round">
+      <path d="M128 98v104"/><path d="M76 150h104"/>
+      <path d="M91 113l74 74"/><path d="M165 113l-74 74"/>
+    </g>
+    <circle cx="128" cy="150" r="13" fill="#0D2854" stroke="#FFFFFF" stroke-width="8"/>
+    <!-- field -->
+    <path d="M0 190c60-22 136-22 256 0v66H0z" fill="#176B3A"/>
+    <path d="M0 214c70-18 150-18 256 0" fill="none" stroke="#3C8C58" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 236c80-14 160-14 256 0" fill="none" stroke="#3C8C58" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, ChevronDown, Clock, Fuel, ImageOff, MapPin, Truck, X } from 'lucide-react';
 import { FarmerShell } from '../../../features/farmer/FarmerShell';
 import { findOperation, rupees } from '../../../features/farmer/demo';
-import { openQuotesFor, ratingSummary } from '../../../services/marketplace';
+import { openQuotesFor, ratingSummary, workForCategory } from '../../../services/marketplace';
+import { NearbyMachines } from '../../../features/farmer/NearbyMachines';
 import { useApp } from '../../../state/AppContext';
 
 /**
@@ -161,6 +162,10 @@ export default function Quotes() {
               </Link>{' '}
               से दाम भेज सकता है
             </p>
+            <NearbyMachines
+              district={request.district}
+              workId={workForCategory(request.categoryId) ?? op?.id}
+            />
           </div>
         )}
 

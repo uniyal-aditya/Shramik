@@ -125,7 +125,7 @@ browser.
 | Shared backend | Implemented on Supabase (Postgres + Auth + RLS + three RPCs); inactive until `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set and `supabase/schema.sql` has been run |
 | Google sign-in | Implemented through Supabase Auth; needs the Google provider enabled in the Supabase dashboard |
 | Farmer request → vendor quote → locked booking | Implemented; in Supabase mode the request, the quote and the price-locked booking are server records, not browser state |
-| Remote record storage | **Not implemented** — records are local to the browser even for Google accounts |
+| Remote record storage | Implemented in Supabase mode (`src/lib/remote.ts` writes a snapshot diff to Postgres); local mode keeps records in IndexedDB only |
 | WhatsApp / SMS integration | **Not implemented** — requests are recorded manually |
 | Live GPS / vehicle tracking | **Not implemented** |
 | Government / scheme integration | **Not implemented, not claimed** |
@@ -357,12 +357,110 @@ cross-browser testing and load testing.
 
 ## Deployment
 
-```bash
-npm run build
+This build deploys to Vercel as a static site. Vite writes plain files to
+`dist/`; `vercel.json` at the repository root supplies the SPA rewrite that keeps
+client-side routes working:
+
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
 ```
 
-Serve `dist/` over HTTPS (or localhost) with SPA fallback to `index.html` so
-`/app/...` routes resolve. The service worker, manifest, offline page and images
-are copied from `public/`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
-at build time for Google sign-in, and `VITE_AI_PROXY_URL` if an AI proxy is
-available. PWA installation requires HTTPS on real devices.
+Without it, a direct visit to `/app`, `/login` or `/kaam` returns a 404 from
+Vercel's filesystem, because those paths exist only in `react-router`, not as
+files. Vercel checks for a real file first, so `index.html`, the assets, the
+manifest and `sw.js` are still served normally and only unknown paths fall back
+to the app shell.
+
+### Steps
+
+1. Push this folder to a Git repository (GitHub, GitLab or Bitbucket). There is no
+   `.git` directory in this copy yet, so run `git init` first if you need one.
+2. In Vercel: **Add New → Project**, import the repository, and let it detect
+   Vite. If the settings are blank, enter them explicitly:
+
+   | Setting | Value |
+   | --- | --- |
+   | Framework preset | Vite |
+   | Build command | `npm run build` |
+   | Output directory | `dist` |
+   | Install command | `npm install` |
+   | Node version | 20.x or newer |
+
+   The build command type-checks as well (`tsc --noEmit && vite build`), so a
+   type error fails the deploy instead of shipping broken JavaScript.
+3. Add the environment variables (see below) for **Production** and **Preview**
+   before the first deploy — Vite inlines them at build time, so a site built
+   without them stays in local mode even if you add them later.
+4. Deploy, then copy the assigned domain (for example
+   `https://shramik.vercel.app`) into Supabase's URL configuration — step 5 — and
+   click **Redeploy** if you changed a variable.
+5. **Supabase → Authentication → URL Configuration**:
+
+   - *Site URL*: `https://<your-app>.vercel.app`
+   - *Redirect URLs*: add every origin the app can return to:
+
+     ```
+     http://localhost:5173/login
+     https://<your-app>.vercel.app/login
+     https://*-<your-team>.vercel.app/login
+     ```
+
+     The wildcard entry covers Vercel preview deployments, whose hostnames change
+     on every push. Google sign-in fails with a redirect error if `/login` for the
+     deployed origin is missing here.
+6. **Google sign-in** additionally needs the Google Cloud OAuth client's
+   *Authorized JavaScript origins* to include `https://<your-app>.vercel.app`, and
+   its *Authorized redirect URI* to stay `https://<project-ref>.supabase.co/auth/v1/callback`.
+   The OAuth client secret is pasted only into Supabase → Providers → Google; it
+   is never a `VITE_` variable and must not be committed.
+
+### Environment variables on Vercel
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Yes for the shared backend | `https://<project-ref>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Yes for the shared backend | The public anon key. Safe in a browser bundle; **never** the service role key |
+| `VITE_AI_PROXY_URL` | No | Omit or leave empty to use the built-in rule-based extractor |
+
+Add them in **Settings → Environment Variables**, scoped to Production and
+Preview. Only variables prefixed with `VITE_` reach the frontend; anything else
+set there is invisible to this app. Changing a value has no effect until a new
+deployment is built.
+
+With both Supabase variables absent the deployed site still runs, in local mode:
+accounts and records live in each visitor's browser.
+
+### After the first deploy
+
+- Open `/` and `/app` directly (not just via a link) to confirm the rewrite works.
+- Sign up, reload, and confirm the workspace still loads — that proves the
+  Supabase keys were baked into the bundle.
+- Check the browser console for a `VITE_SUPABASE_*` warning on `/login`; it means
+  the variable was missing at build time.
+- The service worker caches the app shell, so after a new deploy a reload may
+  still show the previous build until it updates. If a release looks stale, use
+  a hard reload or unregister the worker.
+
+### Deploying from the CLI instead
+
+```bash
+npm run build
+npx vercel deploy --prod
+```
+
+Set the same three variables with `npx vercel env add VITE_SUPABASE_URL` (and so
+on) before deploying, and `npx vercel` will still use `vercel.json` for the
+rewrite. Any static host works the same way: serve `dist/` over HTTPS with a
+fallback to `index.html` for unknown paths. PWA installation requires HTTPS on
+real devices.
+
+---
+
+## Farmer assistant, voice and AI proxy
+
+- **Floating assistant** (bottom-right of every `/kaam` screen): `src/features/farmer/Assistant.tsx`. It reads only this device's own request and the quotes sent for it, answers in Hindi, and links into the real booking steps. It cannot confirm a booking or state a price that is not in that data.
+- **Voice in:** Web Speech API (`VoiceInput.tsx`), starts only on tap. Chrome/Edge send audio to the browser vendor to transcribe; unsupported browsers see the text box only.
+- **Voice out:** browser speech synthesis (`Speak.tsx`), shown only when the device has a Hindi voice.
+- **AI proxy:** `api/ai.ts` (Vercel function). Set `VITE_AI_PROXY_URL=/api/ai` and the server-side keys in `.env.example`. Without them the assistant runs in a labelled "basic mode" with local rules.
+- Test the provider layer offline: `npx tsx scripts/test-ai-layer.ts`.
+- Logo files: `public/brand/`. Current status and gaps: `AUDIT.md`.

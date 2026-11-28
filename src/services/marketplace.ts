@@ -1,4 +1,6 @@
 import type {
+  ChcCentre,
+  Database,
   Machinery,
   Quote,
   QuoteLine,
@@ -279,4 +281,64 @@ export function parsePlace(raw: string): { village: string; district: string } {
   if (parts.length === 0) return { village: '', district: '' };
   if (parts.length === 1) return { village: '', district: parts[0] };
   return { village: parts[0], district: parts[parts.length - 1] };
+}
+
+
+/* ------------------------------------------------------------------ listings */
+
+/**
+ * Local mode (no backend): the same listing a farmer would get from the server,
+ * built from this browser's own vendor inventory. A centre that has not filled
+ * in a provider profile yet is treated as a pending vendor serving its own
+ * district, so a machine listed straight from the vendor screen shows up.
+ */
+export function localListings(
+  db: Pick<Database, 'machinery' | 'centres' | 'vendors'>,
+  farmerDistrict: string,
+  categories: string[],
+) {
+  const out: {
+    id: string; chcId: string; name: string; categoryId: string; brand?: string; model?: string;
+    photoUrl?: string; ratePerAcre: number; operatorIncluded: boolean; fuelIncluded: boolean;
+    transportAvailable: boolean; centreName: string; village: string; district: string;
+  }[] = [];
+
+  for (const machine of db.machinery) {
+    if (!isQuotable(machine)) continue;
+    if (categories.length > 0 && !categories.includes(machine.categoryId)) continue;
+    const centre: ChcCentre | undefined = db.centres.find((c) => c.id === machine.chcId);
+    if (!centre) continue;
+    const vendor: VendorProfile = db.vendors.find((v) => v.chcId === machine.chcId) ?? {
+      id: `virtual-${centre.id}`,
+      chcId: centre.id,
+      providerType: 'chc',
+      village: centre.address ?? '',
+      district: centre.district,
+      state: centre.state,
+      phone: centre.phone,
+      verification: 'pending',
+      serviceDistricts: centre.district ? [centre.district] : [],
+      serviceRadiusKm: 25,
+      demo: false,
+      createdAt: '',
+    };
+    if (!isServiceable(vendor, machine, farmerDistrict)) continue;
+    out.push({
+      id: machine.id,
+      chcId: machine.chcId,
+      name: machine.name,
+      categoryId: machine.categoryId,
+      brand: machine.brand,
+      model: machine.model,
+      photoUrl: machine.photoUrl,
+      ratePerAcre: machine.ratePerAcre ?? 0,
+      operatorIncluded: Boolean(machine.operatorIncluded),
+      fuelIncluded: Boolean(machine.fuelIncluded),
+      transportAvailable: Boolean(machine.transportAvailable),
+      centreName: centre.name,
+      village: vendor.village,
+      district: vendor.district || centre.district,
+    });
+  }
+  return out;
 }

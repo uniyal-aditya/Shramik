@@ -111,7 +111,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
   if (!client()) return { db, error: null };
 
   const [centres, memberships, requests, ...tenant] = await Promise.all([
-    selectRows('centres'),
+    selectRows('centres', 'id,data'),
     selectRows('memberships', 'id,user_id,chc_id,role'),
     selectRows('requests', 'id,data'),
     ...TENANT_TABLES.map((t) => selectRows(t.table)),

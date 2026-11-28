@@ -1,24 +1,46 @@
+/**
+ * SHRAMIK mark: a wheel rising out of a furrowed field in front of the sun.
+ * Colours are the existing palette (navy, saffron, green). Source files live in
+ * public/brand/ (shramik-mark.svg, shramik-logo.svg).
+ */
 export function Logo({ size = 46 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 256 256"
       role="img"
       aria-label="SHRAMIK emblem"
       className="shrink-0"
     >
-      <rect x="1" y="1" width="62" height="62" rx="3" fill="#173B65" stroke="#0D2854" strokeWidth="2" />
-      <circle cx="46" cy="17" r="6" fill="#E9A23B" />
-      <path d="M8 46h48v10H8z" fill="#176B3A" />
-      <path d="M12 49h8v4h-8zM24 49h8v4h-8zM36 49h8v4h-8z" fill="#E7F3EA" opacity="0.85" />
-      <path
-        d="M13 40v-8h9v-5h8v5h5l6 8v4H36v-6h-9v6h-5v-6h-4v6h-5z"
-        fill="#FFFFFF"
-        opacity="0.94"
-      />
-      <circle cx="21" cy="41.5" r="4.5" fill="#173B65" stroke="#FFFFFF" strokeWidth="2" />
-      <circle cx="39" cy="41.5" r="4.5" fill="#173B65" stroke="#FFFFFF" strokeWidth="2" />
+      <defs>
+        <clipPath id="shramik-tile">
+          <rect width="256" height="256" rx="56" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#shramik-tile)">
+        <rect width="256" height="256" fill="#0D2854" />
+        <circle cx="128" cy="150" r="96" fill="#173B65" />
+        <circle cx="128" cy="112" r="46" fill="#E9A23B" />
+        <g stroke="#E9A23B" strokeWidth="9" strokeLinecap="round">
+          <path d="M128 44v-14" />
+          <path d="M80 62l-10-10" />
+          <path d="M176 62l10-10" />
+          <path d="M58 112H44" />
+          <path d="M198 112h14" />
+        </g>
+        <circle cx="128" cy="150" r="52" fill="none" stroke="#FFFFFF" strokeWidth="12" />
+        <g stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round">
+          <path d="M128 98v104" />
+          <path d="M76 150h104" />
+          <path d="M91 113l74 74" />
+          <path d="M165 113l-74 74" />
+        </g>
+        <circle cx="128" cy="150" r="13" fill="#0D2854" stroke="#FFFFFF" strokeWidth="8" />
+        <path d="M0 190c60-22 136-22 256 0v66H0z" fill="#176B3A" />
+        <path d="M0 214c70-18 150-18 256 0" fill="none" stroke="#3C8C58" strokeWidth="7" strokeLinecap="round" />
+        <path d="M0 236c80-14 160-14 256 0" fill="none" stroke="#3C8C58" strokeWidth="7" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }

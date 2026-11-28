@@ -136,3 +136,35 @@ export async function approveServiceQuote(
   if (!result?.bookingId) return { ok: false, error: 'The booking could not be created.' };
   return { ok: true, bookingId: result.bookingId };
 }
+
+/** What a farmer may see of a machine before any quote: public fields only. */
+export interface PublicListing {
+  id: string;
+  chcId: string;
+  name: string;
+  categoryId: string;
+  brand?: string;
+  model?: string;
+  photoUrl?: string;
+  ratePerAcre: number;
+  operatorIncluded: boolean;
+  fuelIncluded: boolean;
+  transportAvailable: boolean;
+  centreName: string;
+  village: string;
+  district: string;
+}
+
+/** Supabase mode: machines whose service area covers this district. */
+export async function loadPublicListings(
+  district: string,
+  categories: string[],
+): Promise<{ listings: PublicListing[]; error?: string }> {
+  if (!supabase) return { listings: [] };
+  const { data, error } = await supabase.rpc('public_machine_listings', {
+    p_district: district,
+    p_categories: categories,
+  });
+  if (error) return { listings: [], error: error.message };
+  return { listings: Array.isArray(data) ? (data as PublicListing[]) : [] };
+}

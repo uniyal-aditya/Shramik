@@ -119,6 +119,17 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <div className="bg-saffron/15 border-b border-saffron/40">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-1 px-3 py-2 text-[14px]">
+          <Link to="/kaam" className="font-semibold text-green no-underline hover:underline">
+            किसान? काम बुक करें →
+          </Link>
+          <Link to="/demo" className="font-semibold text-navy no-underline hover:underline">
+            Demo login (Farmer / Vendor)
+          </Link>
+        </div>
+      </div>
+
       <nav className="bg-navy text-white" aria-label="Main navigation">
         <div className="mx-auto flex max-w-[1280px] items-center justify-between px-3">
           <ul className="hidden flex-wrap items-center md:flex">
